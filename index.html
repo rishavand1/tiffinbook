@@ -1,0 +1,649 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.app{min-height:600px;background:var(--color-background-tertiary)}
+.nav{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:0;padding:0 1rem;overflow-x:auto}
+.nav-btn{padding:14px 16px;font-size:13px;font-weight:500;color:var(--color-text-secondary);border:none;background:none;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s}
+.nav-btn.active{color:var(--color-text-primary);border-bottom:2px solid #1D9E75}
+.nav-logo{font-size:15px;font-weight:500;color:#0F6E56;padding:14px 16px 14px 0;margin-right:8px;border-right:0.5px solid var(--color-border-tertiary);white-space:nowrap}
+.page{display:none;padding:1.25rem}
+.page.active{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem}
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:1rem}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px 16px}
+.metric-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px}
+.metric-val{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.metric-val.green{color:#0F6E56}
+.metric-val.red{color:#A32D2D}
+.metric-val.amber{color:#854F0B}
+.section-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+.client-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.client-row:last-child{border-bottom:none}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--color-background-info);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:#185FA5;flex-shrink:0}
+.client-info{flex:1;min-width:0}
+.client-name{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.client-sub{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.badge{font-size:11px;padding:3px 8px;border-radius:20px;font-weight:500;white-space:nowrap}
+.badge-green{background:#E1F5EE;color:#0F6E56}
+.badge-red{background:#FCEBEB;color:#A32D2D}
+.badge-amber{background:#FAEEDA;color:#854F0B}
+.badge-blue{background:#E6F1FB;color:#185FA5}
+input,select{width:100%;padding:9px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);margin-bottom:10px}
+.btn{padding:9px 16px;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;cursor:pointer;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)}
+.btn-primary{background:#1D9E75;color:#fff;border-color:#1D9E75}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.form-label{font-size:13px;color:var(--color-text-secondary);margin-bottom:4px;display:block}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.cal-day{aspect-ratio:1;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);color:var(--color-text-primary);transition:all .15s}
+.cal-day.present{background:#E1F5EE;color:#0F6E56;border-color:#9FE1CB;font-weight:500}
+.cal-day.absent{background:#FCEBEB;color:#A32D2D;border-color:#F7C1C1}
+.cal-day.today{border-color:#1D9E75;font-weight:500}
+.cal-day.empty{background:none;border-color:transparent;cursor:default}
+.cal-header{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.cal-header span{text-align:center;font-size:11px;color:var(--color-text-secondary);padding:4px 0}
+.tab-bar{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap}
+.tab{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary)}
+.tab.active{background:#1D9E75;color:#fff;border-color:#1D9E75}
+.chart-bar-wrap{margin-top:8px}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.bar-label{font-size:12px;color:var(--color-text-secondary);width:60px;text-align:right;flex-shrink:0}
+.bar-track{flex:1;background:var(--color-background-secondary);border-radius:4px;height:20px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:6px;font-size:11px;color:#fff;font-weight:500;transition:width .4s}
+.txn-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.txn-row:last-child{border-bottom:none}
+.txn-label{font-size:13px;color:var(--color-text-primary)}
+.txn-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.txn-amt{font-size:14px;font-weight:500}
+.txn-amt.debit{color:#A32D2D}
+.txn-amt.credit{color:#0F6E56}
+.modal-bg{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.35);z-index:100;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);padding:1.25rem;width:90%;max-width:340px;border:0.5px solid var(--color-border-tertiary)}
+.modal-title{font-size:15px;font-weight:500;margin-bottom:14px}
+.close-btn{float:right;cursor:pointer;color:var(--color-text-secondary);font-size:18px;line-height:1}
+.profit-box{display:flex;gap:8px;margin-top:8px}
+.profit-seg{flex:1;border-radius:var(--border-radius-md);padding:10px 12px;text-align:center}
+.seg-label{font-size:11px;font-weight:500;margin-bottom:4px}
+.seg-val{font-size:16px;font-weight:500}
+#chart-canvas-wrap{position:relative;width:100%;height:200px}
+.month-selector{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.month-selector select{margin:0;width:auto}
+.mini-cal-client{font-size:12px;color:var(--color-text-secondary);margin-top:4px}
+</style>
+
+<div class="app">
+  <div class="nav">
+    <div class="nav-logo">🍱 TiffinBook</div>
+    <button class="nav-btn active" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="nav-btn" onclick="showPage('clients')">Clients</button>
+    <button class="nav-btn" onclick="showPage('attendance')">Attendance</button>
+    <button class="nav-btn" onclick="showPage('finance')">Finance</button>
+    <button class="nav-btn" onclick="showPage('settings')">Settings</button>
+  </div>
+
+  <div id="page-dashboard" class="page active">
+    <div class="month-selector">
+      <span style="font-size:13px;color:var(--color-text-secondary)">Month:</span>
+      <select id="dash-month" onchange="renderDashboard()" style="width:auto;margin:0;padding:6px 10px;font-size:13px">
+        <option value="3">April 2025</option>
+        <option value="2">March 2025</option>
+        <option value="1">February 2025</option>
+      </select>
+    </div>
+    <div class="metric-grid" id="dash-metrics"></div>
+    <div class="card">
+      <div class="section-title">Revenue vs Expense</div>
+      <div id="chart-canvas-wrap"><canvas id="main-chart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Top clients this month</div>
+      <div id="top-clients-list"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Recent activity</div>
+      <div id="recent-activity"></div>
+    </div>
+  </div>
+
+  <div id="page-clients" class="page">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div class="tab-bar" style="margin:0">
+        <div class="tab active" onclick="filterClients('all',this)">All</div>
+        <div class="tab" onclick="filterClients('active',this)">Active</div>
+        <div class="tab" onclick="filterClients('inactive',this)">Inactive</div>
+        <div class="tab" onclick="filterClients('unpaid',this)">Unpaid</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openAddClient()">+ Add Client</button>
+    </div>
+    <input type="text" id="client-search" placeholder="Search clients..." onkeyup="renderClients()" style="margin-bottom:10px">
+    <div id="clients-list"></div>
+  </div>
+
+  <div id="page-attendance" class="page">
+    <div class="card" style="margin-bottom:1rem">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div style="flex:1;min-width:150px">
+          <div class="form-label">Select Client</div>
+          <select id="att-client-sel" onchange="renderAttendance()">
+          </select>
+        </div>
+        <div style="flex:1;min-width:150px">
+          <div class="form-label">Month</div>
+          <select id="att-month-sel" onchange="renderAttendance()" style="margin:0">
+            <option value="3">April 2025</option>
+            <option value="2">March 2025</option>
+            <option value="1">February 2025</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div class="section-title" style="margin:0" id="att-title">Attendance Calendar</div>
+        <div style="display:flex;gap:8px;font-size:11px">
+          <span class="badge badge-green">Present</span>
+          <span class="badge badge-red">Absent</span>
+          <span style="padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500;background:var(--color-background-secondary);color:var(--color-text-secondary)">No tiffin</span>
+        </div>
+      </div>
+      <div class="cal-header"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+      <div class="cal-grid" id="att-cal"></div>
+      <div id="att-summary" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Mark Today's Tiffin</div>
+      <div id="today-mark-list"></div>
+    </div>
+  </div>
+
+  <div id="page-finance" class="page">
+    <div class="month-selector">
+      <span style="font-size:13px;color:var(--color-text-secondary)">Month:</span>
+      <select id="fin-month" onchange="renderFinance()" style="width:auto;margin:0;padding:6px 10px;font-size:13px">
+        <option value="3">April 2025</option>
+        <option value="2">March 2025</option>
+        <option value="1">February 2025</option>
+      </select>
+    </div>
+    <div class="metric-grid" id="fin-metrics"></div>
+    <div class="card">
+      <div class="section-title">Profit breakdown</div>
+      <div class="profit-box" id="profit-box"></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="section-title" style="margin:0">Expenses</div>
+        <button class="btn btn-sm" onclick="openAddExpense()">+ Add expense</button>
+      </div>
+      <div id="expense-list"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Client payments</div>
+      <div id="payment-list"></div>
+    </div>
+  </div>
+
+  <div id="page-settings" class="page">
+    <div class="card">
+      <div class="section-title">Business settings</div>
+      <div class="form-label">Business name</div>
+      <input type="text" id="biz-name" value="Sharma Tiffin Service">
+      <div class="form-label">Tiffin rate per day (₹)</div>
+      <input type="number" id="tiffin-rate" value="100" onchange="saveSettings()">
+      <div class="form-label">Monthly rate (₹)</div>
+      <input type="number" id="monthly-rate" value="2500" onchange="saveSettings()">
+      <button class="btn btn-primary" onclick="saveSettings()">Save settings</button>
+    </div>
+    <div class="card">
+      <div class="section-title">Data</div>
+      <div class="btn-row">
+        <button class="btn btn-sm" onclick="exportData()">Export data</button>
+        <button class="btn btn-sm" style="color:#A32D2D;border-color:#A32D2D" onclick="if(confirm('Reset all data?'))initData()">Reset data</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="add-client-modal">
+  <div class="modal">
+    <span class="close-btn" onclick="closeModal('add-client-modal')">×</span>
+    <div class="modal-title">Add new client</div>
+    <div class="form-label">Full name</div>
+    <input type="text" id="new-client-name" placeholder="e.g. Rahul Sharma">
+    <div class="form-label">Phone</div>
+    <input type="text" id="new-client-phone" placeholder="9876543210">
+    <div class="form-label">Plan</div>
+    <select id="new-client-plan">
+      <option value="monthly">Monthly (flat rate)</option>
+      <option value="daily">Daily (per tiffin)</option>
+    </select>
+    <div class="form-label">Start date</div>
+    <input type="date" id="new-client-start">
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn btn-primary" onclick="addClient()">Add client</button>
+      <button class="btn" onclick="closeModal('add-client-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="add-expense-modal">
+  <div class="modal">
+    <span class="close-btn" onclick="closeModal('add-expense-modal')">×</span>
+    <div class="modal-title">Add expense</div>
+    <div class="form-label">Description</div>
+    <input type="text" id="exp-desc" placeholder="e.g. Vegetables, Gas cylinder">
+    <div class="form-label">Amount (₹)</div>
+    <input type="number" id="exp-amt" placeholder="500">
+    <div class="form-label">Category</div>
+    <select id="exp-cat">
+      <option>Vegetables</option>
+      <option>Gas/Fuel</option>
+      <option>Ingredients</option>
+      <option>Transport</option>
+      <option>Packaging</option>
+      <option>Other</option>
+    </select>
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn btn-primary" onclick="addExpense()">Save</button>
+      <button class="btn" onclick="closeModal('add-expense-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="client-detail-modal">
+  <div class="modal">
+    <span class="close-btn" onclick="closeModal('client-detail-modal')">×</span>
+    <div id="client-detail-body"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let db = {
+  settings:{bizName:'Sharma Tiffin Service',rate:100,monthlyRate:2500},
+  clients:[
+    {id:1,name:'Amit Verma',phone:'9876501111',plan:'monthly',status:'active',start:'2025-01-01',paid:{1:true,2:true,3:false}},
+    {id:2,name:'Priya Singh',phone:'9876502222',plan:'daily',status:'active',start:'2025-01-15',paid:{1:true,2:true,3:false}},
+    {id:3,name:'Rohan Gupta',phone:'9876503333',plan:'monthly',status:'active',start:'2025-02-01',paid:{1:true,2:false,3:false}},
+    {id:4,name:'Sunita Joshi',phone:'9876504444',plan:'monthly',status:'inactive',start:'2025-01-01',paid:{1:true,2:true,3:false}},
+    {id:5,name:'Karan Mehra',phone:'9876505555',plan:'daily',status:'active',start:'2025-03-01',paid:{1:false,2:false,3:false}},
+  ],
+  attendance:{},
+  expenses:{
+    1:[{desc:'Vegetables',amt:3000,cat:'Vegetables'},{desc:'Gas cylinder',amt:900,cat:'Gas/Fuel'},{desc:'Packaging boxes',amt:600,cat:'Packaging'}],
+    2:[{desc:'Vegetables',amt:3200,cat:'Vegetables'},{desc:'Spices & dal',amt:800,cat:'Ingredients'},{desc:'Fuel',amt:500,cat:'Gas/Fuel'}],
+    3:[{desc:'Vegetables',amt:2800,cat:'Vegetables'},{desc:'Gas refill',amt:950,cat:'Gas/Fuel'}],
+  },
+  nextId:6
+};
+
+const MONTHS=[null,{name:'February 2025',days:28,firstDay:5},{name:'March 2025',days:31,firstDay:5},{name:'April 2025',days:30,firstDay:1}];
+
+function initAttendance(){
+  db.clients.forEach(c=>{
+    [1,2,3].forEach(m=>{
+      const key=c.id+'-'+m;
+      if(!db.attendance[key]){
+        const days=MONTHS[m].days;
+        const att={};
+        for(let d=1;d<=days;d++){
+          const dow=(MONTHS[m].firstDay+d-2)%7;
+          if(c.status==='active'||(c.status==='inactive'&&m<3)){
+            att[d]=dow===6?'holiday':(Math.random()>0.15?'present':'absent');
+          } else {
+            att[d]='holiday';
+          }
+        }
+        db.attendance[key]=att;
+      }
+    });
+  });
+}
+
+function getMonthStats(clientId,month){
+  const key=clientId+'-'+month;
+  const att=db.attendance[key]||{};
+  let present=0,absent=0;
+  Object.values(att).forEach(v=>{if(v==='present')present++;else if(v==='absent')absent++;});
+  return{present,absent,total:present+absent};
+}
+
+function getRevenue(month){
+  let rev=0;
+  db.clients.forEach(c=>{
+    if(c.status==='active'||getMonthStats(c.id,month).present>0){
+      if(c.plan==='monthly'){rev+=db.settings.monthlyRate;}
+      else{rev+=getMonthStats(c.id,month).present*db.settings.rate;}
+    }
+  });
+  return rev;
+}
+
+function getExpenses(month){
+  return (db.expenses[month]||[]).reduce((s,e)=>s+e.amt,0);
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.target.classList.add('active');
+  if(id==='dashboard')renderDashboard();
+  if(id==='clients')renderClients();
+  if(id==='attendance')renderAttendancePage();
+  if(id==='finance')renderFinance();
+}
+
+let mainChart=null;
+function renderDashboard(){
+  const m=parseInt(document.getElementById('dash-month').value);
+  const rev=getRevenue(m),exp=getExpenses(m),profit=rev-exp;
+  const activeClients=db.clients.filter(c=>c.status==='active').length;
+  const unpaid=db.clients.filter(c=>c.status==='active'&&!c.paid[m]).length;
+  const el=document.getElementById('dash-metrics');
+  el.innerHTML=`
+    <div class="metric"><div class="metric-label">Total revenue</div><div class="metric-val green">₹${rev.toLocaleString()}</div></div>
+    <div class="metric"><div class="metric-label">Net profit</div><div class="metric-val ${profit>=0?'green':'red'}">₹${profit.toLocaleString()}</div></div>
+    <div class="metric"><div class="metric-label">Active clients</div><div class="metric-val">${activeClients}</div></div>
+    <div class="metric"><div class="metric-label">Unpaid clients</div><div class="metric-val amber">${unpaid}</div></div>
+  `;
+  const tc=document.getElementById('top-clients-list');
+  const sorted=[...db.clients].filter(c=>c.status==='active').sort((a,b)=>getMonthStats(b.id,m).present-getMonthStats(a.id,m).present).slice(0,3);
+  tc.innerHTML=sorted.map(c=>{
+    const s=getMonthStats(c.id,m);
+    const init=c.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+    return`<div class="client-row"><div class="avatar">${init}</div><div class="client-info"><div class="client-name">${c.name}</div><div class="client-sub">${s.present} tiffins this month · ${c.plan==='monthly'?'Monthly plan':'Daily plan'}</div></div><span class="badge badge-green">₹${(c.plan==='monthly'?db.settings.monthlyRate:s.present*db.settings.rate).toLocaleString()}</span></div>`;
+  }).join('');
+  const ra=document.getElementById('recent-activity');
+  const acts=[
+    {label:'New client added',sub:'Karan Mehra joined',type:'credit',amt:''},
+    {label:'Payment received',sub:'Amit Verma · March',type:'credit',amt:'+₹'+db.settings.monthlyRate.toLocaleString()},
+    {label:'Expense added',sub:'Vegetables · ₹3,000',type:'debit',amt:'-₹3,000'},
+    {label:'Tiffin skipped',sub:'Priya Singh · yesterday',type:'',amt:''},
+  ];
+  ra.innerHTML=acts.map(a=>`<div class="txn-row"><div><div class="txn-label">${a.label}</div><div class="txn-sub">${a.sub}</div></div>${a.amt?`<div class="txn-amt ${a.type}">${a.amt}</div>`:''}</div>`).join('');
+  const months=MONTHS.slice(1).map(x=>x.name.split(' ')[0]);
+  const revs=[1,2,3].map(i=>getRevenue(i));
+  const exps=[1,2,3].map(i=>getExpenses(i));
+  const ctx=document.getElementById('main-chart');
+  if(mainChart)mainChart.destroy();
+  mainChart=new Chart(ctx,{type:'bar',data:{labels:months,datasets:[{label:'Revenue',data:revs,backgroundColor:'#5DCAA5',borderRadius:4},{label:'Expense',data:exps,backgroundColor:'#F0997B',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'₹'+v.toLocaleString(),font:{size:11}},grid:{color:'rgba(0,0,0,.06)'}},x:{ticks:{font:{size:11}},grid:{display:false}}}}});
+}
+
+let clientFilter='all';
+function filterClients(f,el){
+  clientFilter=f;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderClients();
+}
+function renderClients(){
+  const q=(document.getElementById('client-search').value||'').toLowerCase();
+  let list=db.clients.filter(c=>{
+    if(clientFilter==='active'&&c.status!=='active')return false;
+    if(clientFilter==='inactive'&&c.status!=='inactive')return false;
+    if(clientFilter==='unpaid'&&(c.paid[3]||c.status!=='active'))return false;
+    if(q&&!c.name.toLowerCase().includes(q)&&!c.phone.includes(q))return false;
+    return true;
+  });
+  const el=document.getElementById('clients-list');
+  if(!list.length){el.innerHTML='<div style="text-align:center;padding:2rem;color:var(--color-text-secondary);font-size:13px">No clients found</div>';return;}
+  el.innerHTML=list.map(c=>{
+    const init=c.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+    const s=getMonthStats(c.id,3);
+    const paid=c.paid[3];
+    const amt=c.plan==='monthly'?db.settings.monthlyRate:s.present*db.settings.rate;
+    return`<div class="card" style="cursor:pointer;margin-bottom:8px" onclick="openClientDetail(${c.id})">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar">${init}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">
+            <div class="client-name">${c.name}</div>
+            <span class="badge ${c.status==='active'?'badge-green':'badge-red'}">${c.status}</span>
+          </div>
+          <div class="client-sub">${c.phone} · ${c.plan==='monthly'?'Monthly':'Daily'} · ${s.present}/${s.total} days</div>
+          <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+            <span class="badge badge-blue">₹${amt.toLocaleString()} due</span>
+            <span class="badge ${paid?'badge-green':'badge-amber'}">${paid?'Paid':'Unpaid'}</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openClientDetail(id){
+  const c=db.clients.find(x=>x.id===id);
+  const m=3;
+  const s=getMonthStats(id,m);
+  const init=c.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+  const amt=c.plan==='monthly'?db.settings.monthlyRate:s.present*db.settings.rate;
+  const body=document.getElementById('client-detail-body');
+  body.innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <div class="avatar" style="width:44px;height:44px;font-size:15px">${init}</div>
+      <div><div style="font-size:15px;font-weight:500">${c.name}</div><div style="font-size:12px;color:var(--color-text-secondary)">${c.phone}</div></div>
+    </div>
+    <div class="metric-grid" style="margin-bottom:14px">
+      <div class="metric"><div class="metric-label">Tiffins taken</div><div class="metric-val">${s.present}</div></div>
+      <div class="metric"><div class="metric-label">Amount due</div><div class="metric-val green">₹${amt.toLocaleString()}</div></div>
+      <div class="metric"><div class="metric-label">Absent days</div><div class="metric-val amber">${s.absent}</div></div>
+      <div class="metric"><div class="metric-label">Payment</div><div class="metric-val ${c.paid[m]?'green':'red'}">${c.paid[m]?'Paid':'Unpaid'}</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary btn-sm" onclick="markPaid(${id},${m})">${c.paid[m]?'Mark unpaid':'Mark as paid'}</button>
+      <button class="btn btn-sm" style="color:#A32D2D;border-color:#A32D2D" onclick="toggleStatus(${id})">${c.status==='active'?'Deactivate':'Activate'}</button>
+    </div>
+  `;
+  openModal('client-detail-modal');
+}
+
+function markPaid(id,m){
+  const c=db.clients.find(x=>x.id===id);
+  c.paid[m]=!c.paid[m];
+  openClientDetail(id);
+  renderClients();
+}
+
+function toggleStatus(id){
+  const c=db.clients.find(x=>x.id===id);
+  c.status=c.status==='active'?'inactive':'active';
+  openClientDetail(id);
+  renderClients();
+}
+
+function renderAttendancePage(){
+  const sel=document.getElementById('att-client-sel');
+  if(!sel.options.length){
+    db.clients.forEach(c=>{
+      const o=document.createElement('option');
+      o.value=c.id;o.text=c.name;
+      sel.appendChild(o);
+    });
+  }
+  renderAttendance();
+  renderTodayMark();
+}
+
+function renderAttendance(){
+  const cid=parseInt(document.getElementById('att-client-sel').value);
+  const m=parseInt(document.getElementById('att-month-sel').value);
+  const mon=MONTHS[m];
+  const key=cid+'-'+m;
+  const att=db.attendance[key]||{};
+  const cal=document.getElementById('att-cal');
+  const today=new Date();
+  const todayDay=today.getDate();
+  const todayMonth=today.getMonth()+1;
+  let html='';
+  for(let i=0;i<mon.firstDay-1;i++)html+=`<div class="cal-day empty"></div>`;
+  for(let d=1;d<=mon.days;d++){
+    const state=att[d]||'holiday';
+    const isToday=(m===3&&d===todayDay);
+    const cls=state==='present'?'present':state==='absent'?'absent':'';
+    html+=`<div class="cal-day ${cls}${isToday?' today':''}" onclick="toggleDay(${cid},${m},${d})" title="${d} ${mon.name.split(' ')[0]}">${d}</div>`;
+  }
+  cal.innerHTML=html;
+  const s=getMonthStats(cid,m);
+  const c=db.clients.find(x=>x.id===cid);
+  document.getElementById('att-title').textContent=`${c?c.name:''}`;
+  document.getElementById('att-summary').innerHTML=`
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="badge badge-green">${s.present} Present</span>
+      <span class="badge badge-red">${s.absent} Absent</span>
+      <span class="badge badge-blue">${mon.days-s.present-s.absent} Holidays</span>
+    </div>`;
+}
+
+function toggleDay(cid,m,d){
+  const key=cid+'-'+m;
+  if(!db.attendance[key])db.attendance[key]={};
+  const cur=db.attendance[key][d];
+  const cycle=['present','absent','holiday'];
+  const idx=cycle.indexOf(cur);
+  db.attendance[key][d]=cycle[(idx+1)%3];
+  renderAttendance();
+  renderTodayMark();
+}
+
+function renderTodayMark(){
+  const el=document.getElementById('today-mark-list');
+  const m=3;
+  el.innerHTML=db.clients.filter(c=>c.status==='active').map(c=>{
+    const key=c.id+'-'+m;
+    const today=1;
+    const att=db.attendance[key]||{};
+    const state=att[today]||'holiday';
+    const init=c.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+    return`<div class="client-row">
+      <div class="avatar">${init}</div>
+      <div class="client-info"><div class="client-name">${c.name}</div></div>
+      <div class="btn-row">
+        <button class="btn btn-sm ${state==='present'?'btn-primary':''}" onclick="setDay(${c.id},${m},1,'present')">Present</button>
+        <button class="btn btn-sm" style="${state==='absent'?'background:#FCEBEB;color:#A32D2D;border-color:#F7C1C1':''}" onclick="setDay(${c.id},${m},1,'absent')">Absent</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setDay(cid,m,d,val){
+  const key=cid+'-'+m;
+  if(!db.attendance[key])db.attendance[key]={};
+  db.attendance[key][d]=val;
+  renderTodayMark();
+  renderAttendance();
+}
+
+function renderFinance(){
+  const m=parseInt(document.getElementById('fin-month').value);
+  const rev=getRevenue(m),exp=getExpenses(m),profit=rev-exp;
+  const margin=rev>0?Math.round(profit/rev*100):0;
+  document.getElementById('fin-metrics').innerHTML=`
+    <div class="metric"><div class="metric-label">Revenue</div><div class="metric-val green">₹${rev.toLocaleString()}</div></div>
+    <div class="metric"><div class="metric-label">Expenses</div><div class="metric-val red">₹${exp.toLocaleString()}</div></div>
+    <div class="metric"><div class="metric-label">Net profit</div><div class="metric-val ${profit>=0?'green':'red'}">₹${profit.toLocaleString()}</div></div>
+    <div class="metric"><div class="metric-label">Margin</div><div class="metric-val ${margin>=0?'green':'red'}">${margin}%</div></div>
+  `;
+  const revPct=rev>0?Math.round(rev/(rev+exp)*100):50;
+  document.getElementById('profit-box').innerHTML=`
+    <div class="profit-seg" style="background:#E1F5EE;flex:${revPct}"><div class="seg-label" style="color:#0F6E56">Revenue</div><div class="seg-val" style="color:#0F6E56">₹${rev.toLocaleString()}</div></div>
+    <div class="profit-seg" style="background:#FCEBEB;flex:${100-revPct}"><div class="seg-label" style="color:#A32D2D">Expense</div><div class="seg-val" style="color:#A32D2D">₹${exp.toLocaleString()}</div></div>
+  `;
+  const exps=db.expenses[m]||[];
+  const cats={};
+  exps.forEach(e=>{cats[e.cat]=(cats[e.cat]||0)+e.amt;});
+  const maxCat=Math.max(...Object.values(cats),1);
+  const catColors={Vegetables:'#5DCAA5','Gas/Fuel':'#EF9F27',Ingredients:'#85B7EB',Transport:'#D4537E',Packaging:'#7F77DD',Other:'#888780'};
+  document.getElementById('expense-list').innerHTML=`
+    <div class="chart-bar-wrap">
+      ${Object.entries(cats).map(([k,v])=>`<div class="bar-row"><div class="bar-label">${k}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/maxCat*100)}%;background:${catColors[k]||'#888'}">₹${v.toLocaleString()}</div></div></div>`).join('')}
+    </div>
+    <div style="border-top:0.5px solid var(--color-border-tertiary);margin-top:10px;padding-top:10px">
+      ${exps.map(e=>`<div class="txn-row"><div><div class="txn-label">${e.desc}</div><div class="txn-sub">${e.cat}</div></div><div class="txn-amt debit">-₹${e.amt.toLocaleString()}</div></div>`).join('')}
+    </div>
+  `;
+  const pl=document.getElementById('payment-list');
+  pl.innerHTML=db.clients.filter(c=>c.status==='active').map(c=>{
+    const s=getMonthStats(c.id,m);
+    const amt=c.plan==='monthly'?db.settings.monthlyRate:s.present*db.settings.rate;
+    const paid=c.paid[m];
+    return`<div class="txn-row">
+      <div><div class="txn-label">${c.name}</div><div class="txn-sub">${s.present} tiffins · ${c.plan}</div></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="txn-amt ${paid?'credit':''}">₹${amt.toLocaleString()}</div>
+        <span class="badge ${paid?'badge-green':'badge-amber'}" style="cursor:pointer" onclick="togglePay(${c.id},${m})">${paid?'Paid':'Collect'}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function togglePay(id,m){
+  const c=db.clients.find(x=>x.id===id);
+  c.paid[m]=!c.paid[m];
+  renderFinance();
+}
+
+function openAddClient(){openModal('add-client-modal');}
+function openAddExpense(){openModal('add-expense-modal');}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function addClient(){
+  const name=document.getElementById('new-client-name').value.trim();
+  const phone=document.getElementById('new-client-phone').value.trim();
+  const plan=document.getElementById('new-client-plan').value;
+  if(!name){alert('Please enter a name');return;}
+  const c={id:db.nextId++,name,phone,plan,status:'active',start:document.getElementById('new-client-start').value||'2025-04-01',paid:{1:false,2:false,3:false}};
+  db.clients.push(c);
+  [1,2,3].forEach(m=>{
+    const key=c.id+'-'+m;
+    const att={};
+    for(let d=1;d<=MONTHS[m].days;d++){att[d]='holiday';}
+    db.attendance[key]=att;
+  });
+  closeModal('add-client-modal');
+  document.getElementById('new-client-name').value='';
+  document.getElementById('new-client-phone').value='';
+  renderClients();
+}
+
+function addExpense(){
+  const desc=document.getElementById('exp-desc').value.trim();
+  const amt=parseInt(document.getElementById('exp-amt').value);
+  const cat=document.getElementById('exp-cat').value;
+  const m=parseInt(document.getElementById('fin-month').value);
+  if(!desc||!amt){alert('Fill all fields');return;}
+  if(!db.expenses[m])db.expenses[m]=[];
+  db.expenses[m].push({desc,amt,cat});
+  closeModal('add-expense-modal');
+  document.getElementById('exp-desc').value='';
+  document.getElementById('exp-amt').value='';
+  renderFinance();
+}
+
+function saveSettings(){
+  db.settings.bizName=document.getElementById('biz-name').value;
+  db.settings.rate=parseInt(document.getElementById('tiffin-rate').value)||100;
+  db.settings.monthlyRate=parseInt(document.getElementById('monthly-rate').value)||2500;
+  document.querySelector('.nav-logo').textContent='🍱 '+db.settings.bizName.split(' ')[0];
+  alert('Settings saved!');
+}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='tiffinbook-data.json';
+  a.click();
+}
+
+function initData(){
+  location.reload();
+}
+
+initAttendance();
+renderDashboard();
+</script>
